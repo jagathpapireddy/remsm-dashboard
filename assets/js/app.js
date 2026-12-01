@@ -690,13 +690,28 @@ function toast(msg, kind) {
   setTimeout(() => t.remove(), 3600);
 }
 
-function download(name, text) {
+// A page served inside a frame cannot start a download, so fall back to the
+// clipboard and tell the user which one happened.
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+function deliver(name, text, label) {
+  if (framed) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => toast(label + " copied to your clipboard. Downloads are blocked in this preview."))
+        .catch(() => toast("Could not reach the clipboard in this preview.", "warn"));
+    } else {
+      toast("Downloads and the clipboard are both blocked in this preview.", "warn");
+    }
+    return;
+  }
   const blob = new Blob([text], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
+  toast(label + " downloaded.");
 }
 
 /* ============================================================ events */
@@ -738,17 +753,16 @@ function wire() {
 
     if (act === "export-report") {
       const r = APP.reports[+b.dataset.i];
-      download(`remsm-${r.period.toLowerCase()}-report.csv`,
-        "metric,value\nsite," + SIM.state.site.code + "\nperiod," + r.period + "\nyield_kwh," + n1(r.yield) + "\n");
-      toast(`Exported as ${r.fmt}.`);
+      deliver(`remsm-${r.period.toLowerCase()}-report.csv`,
+        "metric,value\nsite," + SIM.state.site.code + "\nperiod," + r.period + "\nyield_kwh," + n1(r.yield) + "\n",
+        `${r.period} report`);
     }
 
     if (act === "export-chart") {
       const H = SIM.state.history;
       const rows = ["timestamp,solar_kw,wind_kw,demand_kw,soc_pct"]
         .concat(H.labels.map((d, i) => [d.toISOString(), n1(H.solar[i]), n1(H.wind[i]), n1(H.load[i]), n1(H.soc[i])].join(",")));
-      download("remsm-24h.csv", rows.join("\n"));
-      toast("Downloaded 24 hours of readings.");
+      deliver("remsm-24h.csv", rows.join("\n"), "24 hours of readings");
     }
 
     if (act === "schedule") {
@@ -768,11 +782,25 @@ function wire() {
     }
 
     if (act === "add-user") {
-      const name = prompt("Name of the new user");
-      if (!name) return;
-      APP.users.push({ name, email: name.toLowerCase().replace(/\s+/g, ".") + "@remsm.in", role: "Consumer", site: SIM.state.site.code, active: true });
+      if ($("#new-user-row")) { $("#new-user-name").focus(); return; }
+      const tr = document.createElement("tr");
+      tr.id = "new-user-row";
+      tr.innerHTML = `
+        <td><input class="input" id="new-user-name" placeholder="Full name" style="padding:6px 9px;font-size:13.5px"></td>
+        <td colspan="3" style="color:var(--ink-faint)">An e-mail is generated from the name</td>
+        <td><select class="select" id="new-user-role"><option>Consumer</option><option>Technician</option><option>Administrator</option></select></td>
+        <td class="r"><button class="btn btn--ghost btn--sm" data-act="save-user">Save</button></td>`;
+      $("#user-rows").appendChild(tr);
+      $("#new-user-name").focus();
+    }
+
+    if (act === "save-user") {
+      const name = $("#new-user-name").value.trim();
+      if (!name) { $("#new-user-name").focus(); return; }
+      const role = $("#new-user-role").value;
+      APP.users.push({ name, email: name.toLowerCase().replace(/\s+/g, ".") + "@remsm.in", role, site: SIM.state.site.code, active: true });
       $("#user-rows").innerHTML = userRows();
-      toast(`${name} added as a Consumer.`);
+      toast(`${name} added as a ${role}.`);
     }
 
     if (act === "island") {
