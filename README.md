@@ -43,7 +43,7 @@ can reach, which is how the role-based access control in the SRS is demonstrated
 | **Analytics** | Conversion efficiency over 24 hours, energy by source, and the anomalies detected from threshold breaches |
 | **Alerts** | Every event with severity, source and acknowledgement |
 | **Maintenance** | Predicted failures with confidence, and the work scheduled against them |
-| **Reports** | Generate daily, monthly or yearly reports and export them |
+| **Reports** | Generate a daily, monthly or yearly performance report, which opens as a printable document — summary figures, generation profile, energy balance, asset performance and the events in the period. Print it, save it as a PDF from the print dialog, or export the figures as CSV |
 | **Users** | Account management and the role-to-view access matrix |
 
 The top bar carries the grid-connection status. Technicians and administrators
@@ -60,6 +60,7 @@ app.html              dashboard shell
 assets/css/app.css    the whole visual system
 assets/js/sim.js      simulated telemetry — replace this with the real feed
 assets/js/charts.js   canvas chart set (area, bar, donut, gauge, sparkline)
+assets/js/report.js   builds the printable performance report
 assets/js/app.js      routing, views, live refresh
 ```
 
@@ -110,6 +111,12 @@ surface rather than picked by eye. Demand is deliberately *not* given a hue — 
 is the benchmark the sources are read against, so it is drawn as a dashed ink
 line.
 
+**A report is paper, so the report sheet is paper.** Generating a report opens a
+light document over the dark application, laid out for print — ruled tables, a
+totals row, signature lines and a footnote on how the figures were derived. Its
+chart is drawn from the same four hues, re-stepped and re-validated against a
+white surface, so a printed report keeps the identity colours of the screen.
+
 **Numbers are tabular.** Every reading is set in IBM Plex Mono with tabular
 figures, so values updating twice a second never shift the layout.
 
@@ -142,7 +149,8 @@ The views follow the use case model in the project report:
 | Acquire Sensor Data | sensor node table |
 | Analyze Performance, Detect Anomaly | Analytics |
 | Send Notification | Alerts, and the toast raised when an event fires |
-| Generate Report, Export Report | Reports |
+| Generate Report | Reports — the document that opens on screen |
+| Export Report | the Print / PDF action on the sheet, and CSV from the list |
 | Schedule Maintenance, Predict Failure | Maintenance |
 | Manage Users, Assign Role | Users |
 

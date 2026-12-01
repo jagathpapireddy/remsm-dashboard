@@ -8,11 +8,14 @@
 const CHART = (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-  const INK = () => css("--ink");
-  const DIM = () => css("--ink-dim");
-  const FAINT = () => css("--ink-faint");
-  const RULE = () => css("--rule-soft");
-  const SURFACE = () => css("--panel");
+  // A chart normally paints against the dark application surface. Pass
+  // cfg.theme to paint it against another one, such as the report's paper.
+  let T = null;
+  const INK = () => (T && T.ink) || css("--ink");
+  const DIM = () => (T && T.dim) || css("--ink-dim");
+  const FAINT = () => (T && T.faint) || css("--ink-faint");
+  const RULE = () => (T && T.rule) || css("--rule-soft");
+  const SURFACE = () => (T && T.surface) || css("--panel");
 
   const MONO = '12px "IBM Plex Mono", Consolas, monospace';
   const SANS = '12px Archivo, Arial, sans-serif';
@@ -70,6 +73,7 @@ const CHART = (() => {
      ============================================================ */
 
   function areaStack(cv, cfg) {
+    T = cfg.theme || null;
     const H = cfg.height || 240;
     const { ctx, w, h } = fit(cv, H);
     const padL = 46, padR = 14, padT = 14, padB = 26;
@@ -157,6 +161,7 @@ const CHART = (() => {
     // hover
     const tip = tipFor(cv);
     cv.onmousemove = (e) => {
+      T = cfg.theme || null;
       const r = cv.getBoundingClientRect();
       const mx = e.clientX - r.left;
       const i = Math.round(((mx - padL) / pw) * (N - 1));
@@ -194,8 +199,10 @@ const CHART = (() => {
       const tw = tip.offsetWidth;
       tip.style.left = Math.min(Math.max(x - tw / 2, 4), w - tw - 4) + "px";
       tip.style.top = padT + "px";
+      T = null;
     };
     cv.onmouseleave = () => { tip.style.opacity = 0; draw(); };
+    T = null;
 
     function draw() { areaStackPaint(); }
     function areaStackPaint() {
@@ -306,6 +313,7 @@ const CHART = (() => {
 
   function bars(cv, data, opts) {
     opts = opts || {};
+    T = opts.theme || null;
     const H = opts.height || 210;
     const { ctx, w, h } = fit(cv, H);
     const padL = 42, padR = 12, padT = 12, padB = 30;
@@ -354,6 +362,7 @@ const CHART = (() => {
     });
 
     cv.onmousemove = (e) => {
+      T = opts.theme || null;
       const r = cv.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top;
       const hit = rects.find((q) => mx >= q.x - 6 && mx <= q.x + q.bw + 6 && my >= q.y - 8 && my <= padT + ph);
@@ -365,6 +374,7 @@ const CHART = (() => {
       tip.style.top = Math.max(4, hit.y - 8) + "px";
     };
     cv.onmouseleave = () => { tip.style.opacity = 0; };
+    T = null;
   }
 
   return { areaStack, sparkline, donut, gauge, bars, fit, rgba };

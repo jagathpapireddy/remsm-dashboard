@@ -454,15 +454,8 @@ const VIEWS = {
                 <option value="Yearly">Yearly</option>
               </select>
             </div>
-            <div class="field">
-              <label for="rep-fmt">Format</label>
-              <select class="select" id="rep-fmt" style="width:100%">
-                <option value="PDF">PDF</option>
-                <option value="CSV">CSV</option>
-              </select>
-            </div>
             <button class="btn btn--primary" data-act="gen-report">Generate report</button>
-            <p class="hint">Reports pull from the stored acquisition logs. Exporting is a separate step, so a report can be reviewed on screen before anyone downloads it.</p>
+            <p class="hint">The report opens on screen as a document. Print it, save it as a PDF from the print dialog, or export the figures as CSV from the list.</p>
           </div>
         </section>
       </div>`;
@@ -527,11 +520,13 @@ function alertRows(filter) {
 function reportRows() {
   if (!APP.reports.length) return `<tr><td colspan="5" class="table__empty">No reports yet. Generate one to see it here.</td></tr>`;
   return APP.reports.map((r, i) => `<tr>
-    <td>${esc(r.name)}</td>
+    <td><button class="btn btn--ghost btn--sm" data-act="open-report" data-i="${i}" style="padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px">${esc(r.name)}</button>
+        <div class="event__meta">${esc(r.id)}</div></td>
     <td>${esc(r.period)}</td>
     <td>${ago(r.at)}</td>
     <td class="r">${n1(r.yield)} kWh</td>
-    <td class="r"><button class="btn btn--ghost btn--sm" data-act="export-report" data-i="${i}">Export ${esc(r.fmt)}</button></td>
+    <td class="r"><button class="btn btn--ghost btn--sm" data-act="open-report" data-i="${i}">Open</button>
+        <button class="btn btn--ghost btn--sm" data-act="export-report" data-i="${i}">CSV</button></td>
   </tr>`).join("");
 }
 
@@ -744,18 +739,45 @@ function wire() {
     }
 
     if (act === "gen-report") {
-      const period = $("#rep-period").value, fmt = $("#rep-fmt").value;
-      const y = SIM.state.history.solar.concat(SIM.state.history.wind).reduce((a, c) => a + c, 0) / 6;
-      APP.reports.unshift({ name: `${period} performance — ${SIM.state.site.code}`, period, fmt, at: new Date(), yield: y });
+      const period = $("#rep-period").value;
+      const r = REPORT.compute(period);
+      const d = new Date();
+      const seq = String(APP.reports.length + 1).padStart(3, "0");
+      const id = `RPT-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${seq}`;
+      const rec = {
+        id,
+        name: `${period} performance report`,
+        period,
+        at: d,
+        by: APP.user.name,
+        role: APP.user.role,
+        yield: r.genKWh
+      };
+      APP.reports.unshift(rec);
       $("#report-rows").innerHTML = reportRows();
-      toast(`${period} report generated.`);
+      REPORT.open(rec);
+    }
+
+    if (act === "open-report") REPORT.open(APP.reports[+b.dataset.i]);
+
+    if (act === "close-sheet") REPORT.close();
+
+    if (act === "print-report") window.print();
+
+    if (act === "copy-report") {
+      const rec = APP.reports[0];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(REPORT.asText(rec))
+          .then(() => toast("Report copied to your clipboard."))
+          .catch(() => toast("Could not reach the clipboard in this preview.", "warn"));
+      } else {
+        toast("The clipboard is blocked in this preview.", "warn");
+      }
     }
 
     if (act === "export-report") {
       const r = APP.reports[+b.dataset.i];
-      deliver(`remsm-${r.period.toLowerCase()}-report.csv`,
-        "metric,value\nsite," + SIM.state.site.code + "\nperiod," + r.period + "\nyield_kwh," + n1(r.yield) + "\n",
-        `${r.period} report`);
+      deliver(`remsm-${r.period.toLowerCase()}-report.csv`, REPORT.asCsv(r), `${r.period} report`);
     }
 
     if (act === "export-chart") {
@@ -823,7 +845,7 @@ function wire() {
   });
 
   let rt;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(paintCharts, 160); });
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { paintCharts(); REPORT.paintChart(); }, 160); });
 
   window.onSimEvent = (ev) => {
     if (APP.view === "alerts") $("#alert-rows").innerHTML = alertRows($("#sev-filter").value);
