@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REMSM — Microgrid operations</title>
+<meta name="description" content="Renewable Energy Monitoring System for Microgrids — live generation, storage, demand and grid status.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<a class="skip" href="#view">Skip to content</a>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="rail__head">
+      <div class="mark">
+        <svg class="mark__glyph" width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="3" stroke="#1c3a43" stroke-width="1.5"/>
+          <line x1="5" y1="13" x2="21" y2="13" stroke="#7fa0a4" stroke-width="2" stroke-linecap="round"/>
+          <line x1="9" y1="6" x2="9" y2="13" stroke="#d48300" stroke-width="2" stroke-linecap="round"/>
+          <line x1="17" y1="6" x2="17" y2="13" stroke="#00a8e0" stroke-width="2" stroke-linecap="round"/>
+          <line x1="13" y1="13" x2="13" y2="20" stroke="#5caf54" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="mark__text">REMSM</span>
+      </div>
+      <div class="rail__site">
+        <div class="rail__site-name" id="site-name">—</div>
+        <div class="rail__site-sub" id="site-code">—</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+
+    <div class="rail__foot">
+      <div class="who">
+        <span class="who__dot" id="who-dot">—</span>
+        <span>
+          <span class="who__name" id="who-name">—</span><br>
+          <span class="who__role" id="who-role">—</span>
+        </span>
+        <button class="btn btn--ghost btn--sm" data-act="signout" style="margin-left:auto">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="view-title">Overview</h1>
+      <div class="topbar__right">
+        <button class="btn btn--ghost btn--sm" id="mode-toggle" data-act="island" hidden>Island microgrid</button>
+        <span class="status" id="mode-status"><span class="status__led"></span>Grid-connected</span>
+        <span class="clock num" id="clock">—</span>
+      </div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+
+</div>
+
+<script src="assets/js/sim.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

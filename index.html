@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — REMSM</title>
+<meta name="description" content="Renewable Energy Monitoring System for Microgrids — operator sign-in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<main class="login">
+
+  <section class="login__brief">
+    <div class="login__brief-top">
+      <div class="mark">
+        <svg class="mark__glyph" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="3" stroke="#1c3a43" stroke-width="1.5"/>
+          <line x1="5" y1="13" x2="21" y2="13" stroke="#7fa0a4" stroke-width="2" stroke-linecap="round"/>
+          <line x1="9" y1="6" x2="9" y2="13" stroke="#d48300" stroke-width="2" stroke-linecap="round"/>
+          <line x1="17" y1="6" x2="17" y2="13" stroke="#00a8e0" stroke-width="2" stroke-linecap="round"/>
+          <line x1="13" y1="13" x2="13" y2="20" stroke="#5caf54" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="mark__text">REMSM <span>Microgrid operations</span></span>
+      </div>
+
+      <h1 class="login__headline">See the whole microgrid on one line.</h1>
+      <p class="login__sub">Solar, wind, storage and the utility connection on a single live diagram, with generation, demand and state of charge read from the sensor nodes every ten seconds.</p>
+
+      <div class="login__sld" id="brief-sld"></div>
+    </div>
+
+    <p class="login__meta">Deployed at Kalahandi Community Microgrid, 95&nbsp;kW, Odisha.</p>
+  </section>
+
+  <section class="login__form-wrap">
+    <form class="login__form" id="login-form" novalidate>
+      <h2>Sign in</h2>
+      <p>Your role decides which parts of the system you can reach.</p>
+
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input class="input" type="email" id="email" name="email" value="dheeraj@remsm.in" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" type="password" id="password" name="password" value="microgrid" autocomplete="current-password" required>
+      </div>
+
+      <div class="field">
+        <label id="role-label">Role</label>
+        <div class="roles" role="radiogroup" aria-labelledby="role-label">
+          <label class="role">
+            <input type="radio" name="role" value="Consumer">
+            <span>
+              <span class="role__name">Consumer</span><br>
+              <span class="role__hint">Dashboard, generation, reports and alerts</span>
+            </span>
+          </label>
+          <label class="role">
+            <input type="radio" name="role" value="Technician" checked>
+            <span>
+              <span class="role__name">Technician</span><br>
+              <span class="role__hint">Adds analytics, maintenance and grid control</span>
+            </span>
+          </label>
+          <label class="role">
+            <input type="radio" name="role" value="Administrator">
+            <span>
+              <span class="role__name">Administrator</span><br>
+              <span class="role__hint">Everything, plus user accounts</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit">Sign in</button>
+      <p class="login__note">This build runs on simulated telemetry, so any e-mail and password will let you in. Pick a role to see how access changes.</p>
+    </form>
+  </section>
+
+</main>
+
+<script src="assets/js/sim.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  document.getElementById("brief-sld").innerHTML = loginSld();
+
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("email").value.trim() || "operator@remsm.in";
+    var role = document.querySelector('input[name="role"]:checked').value;
+    var name = email.split("@")[0].split(/[._]/).map(function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+    sessionStorage.setItem("remsm.user", JSON.stringify({ name: name, email: email, role: role }));
+    location.href = "app.html";
+  });
+</script>
+</body>
+</html>
